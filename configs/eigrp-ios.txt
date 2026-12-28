@@ -1,0 +1,10 @@
+! EIGRP classic-mode template
+router eigrp 100
+ eigrp router-id 1.1.1.1
+ network 10.0.12.0 0.0.0.3
+ network 192.168.10.0 0.0.0.255
+ passive-interface default
+ no passive-interface GigabitEthernet0/1
+ no auto-summary
+!
+end
