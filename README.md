@@ -1,123 +1,114 @@
-# Routing Protocols Master Guide
-### বাংলা + Professional English | Cisco IOS / IOS-XE | CCNA → CCNP → ISP Operations
+<p align="center">
+  <img src="assets/banner.svg" alt="Routing Protocols Guide" width="100%">
+</p>
 
-> A practical, diagram-driven routing protocol handbook covering **Static Routing, RIP, OSPF, EIGRP, IS-IS, and BGP**.  
-> Language: Bangla explanations with standard English networking terminology.
+<p align="center">
+  <img src="https://img.shields.io/badge/Cisco-IOS-1BA0D7?style=for-the-badge&logo=cisco&logoColor=white" alt="Cisco IOS">
+  <img src="https://img.shields.io/badge/Protocols-RIP%20%7C%20OSPF%20%7C%20EIGRP%20%7C%20IS--IS%20%7C%20BGP-0F766E?style=for-the-badge" alt="Protocols">
+  <img src="https://img.shields.io/badge/Language-বাংলা%20%2B%20English-7C3AED?style=for-the-badge" alt="Language">
+  <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge" alt="MIT License">
+</p>
 
-![Routing](https://img.shields.io/badge/Networking-Routing%20Protocols-2563eb)
-![Platform](https://img.shields.io/badge/Platform-Cisco%20IOS%2F IOS--XE-0ea5e9)
-![Level](https://img.shields.io/badge/Level-Beginner%20to%20Professional-16a34a)
+<p align="center"><b>Concept → Working Process → Diagram → Cisco Configuration → Verification → Troubleshooting</b><br>
+সব routing protocol এক জায়গায়, সহজ বাংলা + professional English-এ।</p>
 
 ---
 
-## 📚 What you'll learn
+## 📚 Table of Contents
 
-এই repository-তে প্রতিটি protocol-এর জন্য একই learning structure রাখা হয়েছে, যাতে তুলনা করা সহজ হয়।
+| # | Chapter | কী শিখবেন | Level |
+|---|---------|-----------|-------|
+| 00 | [Routing Fundamentals](docs/00-routing-basics.md) | Routing table, AD, Metric, LPM, DV vs LS vs PV | 🟢 Beginner |
+| 01 | [Static & Default Routing](docs/01-static-routing.md) | Static, Default, Floating route | 🟢 Beginner |
+| 02 | [RIP / RIPv2 / RIPng](docs/02-rip.md) | Hop count, Timers, Loop prevention | 🟢 Beginner |
+| 03 | [OSPF](docs/03-ospf.md) | SPF, LSA, Area, DR/BDR | 🟡 Intermediate |
+| 04 | [EIGRP](docs/04-eigrp.md) | DUAL, Successor, Feasible Successor | 🟡 Intermediate |
+| 05 | [IS-IS](docs/05-is-is.md) | NET address, Level 1/2, DIS | 🔴 Advanced |
+| 06 | [BGP](docs/06-bgp.md) | AS, Path Attributes, Best Path, Policy | 🔴 Advanced |
+| 07 | [Redistribution](docs/07-redistribution.md) | এক protocol-এর route অন্যটিতে নেওয়া | 🔴 Advanced |
+| 08 | [Comparison & Design Guide](docs/08-comparison.md) | কোথায় কোনটা ব্যবহার করবেন | 🟡 Intermediate |
+| 09 | [Troubleshooting](docs/09-troubleshooting.md) | Flowchart, show commands, common issues | 🟡 Intermediate |
+| 10 | [Interview Q&A](docs/10-interview-qa.md) | NOC / Network Engineer interview প্রস্তুতি | 🟡 Intermediate |
+| 11 | [Cheat Sheet](docs/11-cheatsheet.md) | Quick revision | ⚡ Quick |
+| 🧪 | [Lab Guide](docs/lab-guide.md) | EVE-NG / GNS3 / Packet Tracer lab | 🛠️ Hands-on |
 
-- Routing কী, route table কীভাবে কাজ করে
-- Static vs Dynamic Routing
-- Distance Vector, Link-State, Path Vector concepts
-- RIP, OSPF, EIGRP, IS-IS এবং BGP-এর purpose ও operation
-- কোথায় কোন protocol deploy করা হয়
-- Advantages, limitations এবং design considerations
-- Cisco IOS/IOS-XE configuration examples
-- Verification, troubleshooting commands এবং common mistakes
-- Mermaid network diagrams এবং hands-on labs
-- Route selection, Administrative Distance, metric, redistribution ও route policy
+---
 
-## 🗂 Repository structure
+## 🗺️ Big Picture
+
+```mermaid
+flowchart TD
+    A["IP Routing"] --> B["Static Routing"]
+    A --> C["Dynamic Routing"]
+    C --> D["IGP<br/>একই AS-এর ভিতরে"]
+    C --> E["EGP<br/>AS থেকে AS"]
+    D --> F["Distance Vector"]
+    D --> G["Link State"]
+    F --> F1["RIP"]
+    F --> F2["EIGRP<br/>Advanced DV"]
+    G --> G1["OSPF"]
+    G --> G2["IS-IS"]
+    E --> H["Path Vector"]
+    H --> H1["BGP-4"]
+```
+
+## ⚡ এক নজরে (At a Glance)
+
+| Feature | RIPv2 | OSPF | EIGRP | IS-IS | BGP |
+|---|---|---|---|---|---|
+| Type | Distance Vector | Link State | Advanced DV | Link State | Path Vector |
+| Category | IGP | IGP | IGP | IGP | EGP (iBGP সহ) |
+| Algorithm | Bellman-Ford | Dijkstra SPF | DUAL | Dijkstra SPF | Best Path Selection |
+| Metric | Hop count | Cost | Bandwidth + Delay | Cost (default 10) | Path Attributes |
+| Cisco AD | 120 | 110 | 90 / 170 | 115 | 20 / 200 |
+| Transport | UDP 520 | IP 89 | IP 88 | Layer 2 (IP নয়) | TCP 179 |
+| Convergence | ধীর | দ্রুত | খুব দ্রুত | দ্রুত | তুলনামূলক ধীর |
+| Scalability | ছোট (15 hop) | বড় | বড় | অনেক বড় | Internet scale |
+| Standard | Open | Open | Cisco-origin (RFC 7868) | ISO 10589 | Open (RFC 4271) |
+
+## 🎯 কোনটা কখন ব্যবহার করবেন?
+
+```mermaid
+flowchart TD
+    S{"অন্য organization / ISP-এর<br/>সাথে route exchange?"}
+    S -- "হ্যাঁ" --> BGP["BGP"]
+    S -- "না" --> Q{"Network কত বড়?"}
+    Q -- "১-২টা router, একটাই path" --> ST["Static / Default route"]
+    Q -- "Enterprise / ISP" --> V{"Multi-vendor?"}
+    V -- "হ্যাঁ" --> O{"বড় SP backbone?"}
+    V -- "শুধু Cisco" --> EI["EIGRP অথবা OSPF"]
+    O -- "হ্যাঁ" --> IS["IS-IS অথবা OSPF"]
+    O -- "না" --> OS["OSPF"]
+    Q -- "Lab / শেখা / legacy" --> R["RIPv2"]
+```
+
+## 🧭 Learning Roadmap
+
+```mermaid
+flowchart LR
+    A["Fundamentals"] --> B["Static"] --> C["RIP"] --> D["OSPF"] --> E["EIGRP"] --> F["IS-IS"] --> G["BGP"] --> H["Redistribution"]
+```
+
+## 📁 Repository Structure
 
 ```text
-routing-protocols-bangla-guide/
+routing-protocols-guide/
 ├── README.md
 ├── LICENSE
-├── CONTRIBUTING.md
-├── docs/
-│   ├── 01-routing-fundamentals.md
-│   ├── 02-static-routing.md
-│   ├── 03-rip.md
-│   ├── 04-ospf.md
-│   ├── 05-eigrp.md
-│   ├── 06-is-is.md
-│   ├── 07-bgp.md
-│   ├── 08-protocol-comparison.md
-│   ├── 09-redistribution-and-policy.md
-│   └── 10-troubleshooting.md
-├── labs/
-│   ├── lab-01-static-and-rip.md
-│   ├── lab-02-ospf-single-area.md
-│   ├── lab-03-eigrp.md
-│   ├── lab-04-is-is.md
-│   └── lab-05-ebgp-ibgp.md
-├── configs/
-│   ├── rip-ios.txt
-│   ├── ospf-ios.txt
-│   ├── eigrp-ios.txt
-│   ├── isis-ios.txt
-│   └── bgp-ios.txt
-└── diagrams/
-    └── protocol-selection.md
+├── assets/              # banner ও topology diagram
+├── docs/                # সব chapter
+└── configs/             # copy-paste ready Cisco config
+    ├── rip/     (R1, R2, R3)
+    ├── ospf/    (R1, R2, R3)
+    ├── eigrp/   (R1, R2, R3)
+    ├── isis/    (R1, R2, R3)
+    └── bgp/     (R1, R2, R3)
 ```
 
-## 🧭 Learning path
+> ⚠️ **Note:** সব configuration শেখা ও lab-এর জন্য। Production network-এ apply করার আগে নিজের lab-এ test করুন, backup নিন এবং change window follow করুন।
 
-1. **Foundation:** Read `01-routing-fundamentals.md` and `02-static-routing.md`.
-2. **Enterprise IGP:** Learn OSPF first, then EIGRP.
-3. **Service Provider IGP:** Learn IS-IS and understand why large providers use it.
-4. **Inter-domain routing:** Learn BGP deeply. Focus on attributes, policy, peering and troubleshooting.
-5. **Operations:** Practice labs and troubleshooting before touching production networks.
+## 👨‍💻 Author
 
-## ⚡ Quick protocol map
+**Amir Hosan** · GitHub: [@Netronixbd](https://github.com/Netronixbd)
 
-| Protocol | Type | Main job | Typical use |
-|---|---|---|---|
-| Static | Manually configured | Explicit route | Stub, default, small networks |
-| RIP v2 | Distance Vector | Small-network dynamic routing | Legacy / training labs |
-| OSPFv2/v3 | Link State | Internal routing | Enterprise campus/DC |
-| EIGRP | Advanced Distance Vector | Internal routing | Cisco-heavy networks |
-| IS-IS | Link State | Internal routing | Service provider / large backbone |
-| BGP-4 | Path Vector | Exchange routes between ASes; policy | ISP, Internet edge, multi-homing |
-
-## 🧪 Cisco lab safety
-
-- Configurations are **educational templates**, not production-ready change plans.
-- Interface names, IP addresses, process IDs, ASNs and passwords must be adapted.
-- Verify platform and software support before using a command. Cisco syntax can differ across IOS, IOS-XE, IOS-XR and NX-OS.
-- Always use a lab (Packet Tracer, CML, EVE-NG, GNS3) first.
-- On a live router, follow change control, save a rollback configuration and confirm out-of-band access.
-
-## 🖥️ Useful verification commands
-
-```text
-show ip route
-show ip protocols
-show ip interface brief
-show running-config
-show ip ospf neighbor
-show ip ospf database
-show ip eigrp neighbors
-show isis neighbors
-show ip bgp summary
-show ip bgp
-traceroute <destination>
-ping <destination>
-```
-
-## 🎯 Who is this for?
-
-- CCNA / CCNP learners
-- Network Engineers and NOC Engineers
-- Enterprise network administrators
-- ISP / Service Provider engineers
-- Anyone building routing labs with Cisco routers
-
-## 🤝 Contributing
-
-Found a typo, platform-specific syntax difference or better lab? Open an issue or submit a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## ⚖️ Disclaimer
-
-This is an independent educational project. Cisco, IOS, IOS-XE and related names are trademarks of their respective owners. This repository is not affiliated with or endorsed by Cisco. Validate all commands against official documentation for your exact platform and release.
-
----
-**Maintained as a practical learning resource.**
+⭐ Repo-টি কাজে লাগলে একটি star দিন।
